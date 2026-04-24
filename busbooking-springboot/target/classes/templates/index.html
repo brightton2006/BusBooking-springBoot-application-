@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Bus Booking System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .logo { text-align: center; margin-bottom: 30px; }
+        .logo .bus-icon { font-size: 48px; }
+        .logo h1 { color: #fff; font-size: 24px; margin-top: 10px; }
+        .logo p  { color: #a0aec0; font-size: 13px; margin-top: 4px; }
+
+        .tabs {
+            display: flex;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #a0aec0;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #e94560;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(233,69,96,0.4);
+        }
+
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; color: #cbd5e0; font-size: 12px; font-weight: 600; margin-bottom: 6px; letter-spacing: 0.5px; }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus { border-color: #e94560; }
+        select option { background: #1a1a2e; }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 6px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560, #c62a47);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(233,69,96,0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(233,69,96,0.4); }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 16px;
+            display: none;
+        }
+        .alert-success { background: rgba(72,187,120,0.15); border: 1px solid #48bb78; color: #68d391; }
+        .alert-error   { background: rgba(245,101,101,0.15); border: 1px solid #f56565; color: #fc8181; }
+
+        .spinner {
+            display: none;
+            text-align: center;
+            margin-top: 12px;
+            color: #a0aec0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="logo">
+        <div class="bus-icon">🚌</div>
+        <h1>Bus Booking System</h1>
+        <p>Your journey starts here</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('login')">Login</div>
+        <div class="tab" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="form-section active" id="loginSection">
+        <div class="form-group">
+            <label>LOGIN AS</label>
+            <select id="loginType">
+                <option value="USER">👤 User</option>
+                <option value="ADMIN">🔐 Admin</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>USERNAME</label>
+            <input type="text" id="loginUsername" placeholder="Enter username"/>
+        </div>
+        <div class="form-group">
+            <label>PASSWORD</label>
+            <input type="password" id="loginPassword" placeholder="Enter password"/>
+        </div>
+        <button class="btn btn-primary" onclick="doLogin()">Login →</button>
+        <div class="spinner" id="loginSpinner">⏳ Logging in...</div>
+        <div class="alert" id="loginAlert"></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="form-section" id="registerSection">
+        <div class="form-group">
+            <label>USERNAME</label>
+            <input type="text" id="regUsername" placeholder="Min 3 alphanumeric characters"/>
+        </div>
+        <div class="form-group">
+            <label>PASSWORD</label>
+            <input type="password" id="regPassword" placeholder="Min 4 characters"/>
+        </div>
+        <button class="btn btn-primary" onclick="doRegister()">Register →</button>
+        <div class="spinner" id="regSpinner">⏳ Registering...</div>
+        <div class="alert" id="regAlert"></div>
+    </div>
+</div>
+
+<script>
+    const API = '';
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+        document.getElementById('loginSection').classList.toggle('active', tab === 'login');
+        document.getElementById('registerSection').classList.toggle('active', tab === 'register');
+    }
+
+    function showAlert(id, msg, type) {
+        const el = document.getElementById(id);
+        el.className = 'alert alert-' + type;
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+
+    async function doLogin() {
+        const username  = document.getElementById('loginUsername').value.trim();
+        const password  = document.getElementById('loginPassword').value.trim();
+        const loginType = document.getElementById('loginType').value;
+
+        if (!username || !password) { showAlert('loginAlert','Please fill all fields','error'); return; }
+
+        document.getElementById('loginSpinner').style.display = 'block';
+        document.getElementById('loginAlert').style.display   = 'none';
+
+        try {
+            const res  = await fetch(`${API}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, loginType })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                sessionStorage.setItem('username', data.username);
+                sessionStorage.setItem('role', data.role);
+                window.location.href = data.role === 'ADMIN' ? '/admin' : '/user';
+            } else {
+                showAlert('loginAlert', data.message || 'Login failed', 'error');
+            }
+        } catch (e) {
+            showAlert('loginAlert', 'Server error. Is Spring Boot running?', 'error');
+        } finally {
+            document.getElementById('loginSpinner').style.display = 'none';
+        }
+    }
+
+    async function doRegister() {
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+
+        if (!username || !password) { showAlert('regAlert','Please fill all fields','error'); return; }
+
+        document.getElementById('regSpinner').style.display = 'block';
+        document.getElementById('regAlert').style.display   = 'none';
+
+        try {
+            const res  = await fetch(`${API}/api/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                showAlert('regAlert', '✅ Registered! You can now login.', 'success');
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regPassword').value = '';
+                setTimeout(() => switchTab('login'), 1500);
+            } else {
+                showAlert('regAlert', data.message || 'Registration failed', 'error');
+            }
+        } catch (e) {
+            showAlert('regAlert', 'Server error. Is Spring Boot running?', 'error');
+        } finally {
+            document.getElementById('regSpinner').style.display = 'none';
+        }
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            if (document.getElementById('loginSection').classList.contains('active')) doLogin();
+            else doRegister();
+        }
+    });
+</script>
+</body>
+</html>
